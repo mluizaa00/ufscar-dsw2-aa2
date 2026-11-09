@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
+import { useLocalizacao } from '../contextos/LocalizacaoContext'
 import { useRequisicao } from '../hooks/useRequisicao'
 import Calendario from '../componentes/Calendario'
 import ResumoPreco from '../componentes/ResumoPreco'
@@ -8,7 +9,7 @@ import { Estrelas, NotaResumo } from '../componentes/Estrelas'
 import { Alerta, Carregando, MensagemErro } from '../componentes/Estados'
 import { diasOcupados, periodoDisponivel } from '../servicos/disponibilidade'
 import { carregarHospedagem } from '../servicos/consultas'
-import { emojiPet, formatarDistancia, formatarMoeda, iniciais, petCompativel, resumirAvaliacoes } from '../utils/formatar'
+import { descreverDistancia, emojiPet, formatarMoeda, iniciais, petCompativel, resumirAvaliacoes } from '../utils/formatar'
 import { contarNoites, formatarMesAno, hoje, somarDias } from '../utils/datas'
 
 const CORES_AVATAR = ['bg-primaria-clara text-primaria', 'bg-secundaria-clara text-secundaria', 'bg-sky-100 text-sky-700', 'bg-lime-100 text-lime-700']
@@ -24,6 +25,7 @@ export const validarPeriodo = ({ checkin, checkout, ocupados }) => {
 export default function Hospedagem() {
   const { id } = useParams()
   const { usuario } = useAuth()
+  const { distanciaAte } = useLocalizacao()
   const navegar = useNavigate()
   const [params] = useSearchParams()
   const [checkin, setCheckin] = useState(params.get('checkin') ?? '')
@@ -89,7 +91,7 @@ export default function Hospedagem() {
             <h1 className="text-2xl md:text-3xl font-extrabold">{h.nome}</h1>
             <p className="text-gray-500 mt-1">
               <NotaResumo avaliacoes={resumo} mostrarTotal={false} /> {resumo.total ? `(${resumo.total} avaliações) · ` : ''}
-              {h.bairro}, {h.cidade} · {formatarDistancia(h.distanciaKm)}
+              {h.bairro}, {h.cidade} · {descreverDistancia(distanciaAte(h))}
             </p>
 
             <div className="cartao flex items-center gap-4 mt-4 p-4">

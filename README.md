@@ -52,7 +52,7 @@ frontend/src/
 | --- | --- |
 | Login | Autentica na API, mantém a sessão no `localStorage` e protege as rotas internas |
 | Cadastro | Valida os campos (e-mail, telefone com máscara, senha e confirmação, termos) e impede e-mail duplicado |
-| Busca | Lista as hospedagens com busca por texto, filtros (tipo de pet, porte, datas, preço, distância) e ordenação; filtros ficam na URL |
+| Busca | Lista as hospedagens com busca por texto, filtros (tipo de pet, porte, datas, preço, distância) e ordenação; filtros ficam na URL. Distâncias calculadas a partir da localização do navegador (Haversine), com a distância aproximada do cadastro como fallback |
 | Hospedagem | Detalhes, comodidades, avaliações e calendário interativo de disponibilidade (dias bloqueados e já reservados) |
 | Confirmar reserva | Escolha de pet compatível, período, observações e forma de pagamento; valida conflitos de datas da hospedagem e do pet |
 | Pagamento aprovado | Comprovante da reserva criada |

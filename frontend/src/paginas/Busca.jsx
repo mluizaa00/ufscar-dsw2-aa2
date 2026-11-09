@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
+import { useLocalizacao } from '../contextos/LocalizacaoContext'
 import { useRequisicao } from '../hooks/useRequisicao'
 import CartaoHospedagem from '../componentes/CartaoHospedagem'
+import StatusLocalizacao from '../componentes/StatusLocalizacao'
 import { Carregando, MensagemErro, Vazio } from '../componentes/Estados'
 import { diasOcupados, periodoDisponivel } from '../servicos/disponibilidade'
 import { carregarHospedagens } from '../servicos/consultas'
@@ -10,9 +12,9 @@ import { PORTES, resumirAvaliacoes } from '../utils/formatar'
 import { contarNoites, hoje, somarDias } from '../utils/datas'
 
 const PRECO_PADRAO = 100
-const RAIO_PADRAO = 20
+const RAIOS = [3, 5, 10, 20]
 const ORDENACOES = {
-  distancia: { rotulo: 'Mais perto', comparar: (a, b) => a.distanciaKm - b.distanciaKm },
+  distancia: { rotulo: 'Mais perto', comparar: (a, b) => a.distancia.km - b.distancia.km },
   preco: { rotulo: 'Menor preço', comparar: (a, b) => a.preco - b.preco },
   nota: { rotulo: 'Melhor avaliadas', comparar: (a, b) => b.avaliacoesResumo.media - a.avaliacoesResumo.media },
 }
@@ -22,6 +24,7 @@ const lista = (valor) => (valor ? valor.split(',') : [])
 
 export default function Busca() {
   const { usuario } = useAuth()
+  const { distanciaAte } = useLocalizacao()
   const [params, setParams] = useSearchParams()
   const [painelAberto, setPainelAberto] = useState(false)
   const [textoBusca, setTextoBusca] = useState(params.get('q') ?? '')
@@ -35,7 +38,7 @@ export default function Busca() {
     checkin: params.get('checkin') ?? '',
     checkout: params.get('checkout') ?? '',
     precoMax: Number(params.get('precoMax') ?? PRECO_PADRAO),
-    raio: Number(params.get('raio') ?? RAIO_PADRAO),
+    raio: Number(params.get('raio')) || null,
     ordem: params.get('ordem') ?? 'distancia',
   }
 
@@ -61,16 +64,16 @@ export default function Busca() {
   const resultados = !hospedagens.dados || !reservas.dados
     ? []
     : hospedagens.dados
-      .map((h) => ({ ...h, avaliacoesResumo: resumirAvaliacoes(h.avaliacoes) }))
+      .map((h) => ({ ...h, avaliacoesResumo: resumirAvaliacoes(h.avaliacoes), distancia: distanciaAte(h) }))
       .filter((h) => !termo || normalizar(`${h.nome} ${h.bairro} ${h.anfitriao}`).includes(termo))
       .filter((h) => !filtros.especies.length || filtros.especies.some((e) => h.aceita.includes(e)))
       .filter((h) => !filtros.portes.length || filtros.portes.some((p) => h.portes.includes(p)))
-      .filter((h) => h.preco <= filtros.precoMax && h.distanciaKm <= filtros.raio)
+      .filter((h) => h.preco <= filtros.precoMax && (!filtros.raio || h.distancia.km <= filtros.raio))
       .filter((h) => !periodoValido || periodoDisponivel(diasOcupados(h, reservas.dados), filtros.checkin, filtros.checkout))
       .sort(ORDENACOES[filtros.ordem]?.comparar ?? ORDENACOES.distancia.comparar)
 
   const qtdFiltros =
-    filtros.especies.length + filtros.portes.length + (periodoValido ? 1 : 0) + (filtros.precoMax < PRECO_PADRAO ? 1 : 0) + (filtros.raio < RAIO_PADRAO ? 1 : 0)
+    filtros.especies.length + filtros.portes.length + (periodoValido ? 1 : 0) + (filtros.precoMax < PRECO_PADRAO ? 1 : 0) + (filtros.raio ? 1 : 0)
 
   const buscar = (evento) => {
     evento.preventDefault()
@@ -117,11 +120,11 @@ export default function Busca() {
       <input id="filtro-preco" type="range" min="20" max={PRECO_PADRAO} step="5" value={filtros.precoMax} onChange={(e) => atualizar({ precoMax: Number(e.target.value) === PRECO_PADRAO ? '' : e.target.value })} className="w-full accent-primaria" />
 
       <label htmlFor="filtro-raio" className="rotulo mt-4">Distância</label>
-      <select id="filtro-raio" value={filtros.raio} onChange={(e) => atualizar({ raio: Number(e.target.value) === RAIO_PADRAO ? '' : e.target.value })} className="campo">
-        <option value="3">Até 3 km</option>
-        <option value="5">Até 5 km</option>
-        <option value="10">Até 10 km</option>
-        <option value={RAIO_PADRAO}>Até {RAIO_PADRAO} km</option>
+      <select id="filtro-raio" value={filtros.raio ?? ''} onChange={(e) => atualizar({ raio: e.target.value })} className="campo">
+        <option value="">Qualquer distância</option>
+        {RAIOS.map((km) => (
+          <option key={km} value={km}>Até {km} km</option>
+        ))}
       </select>
 
       <button type="button" onClick={limpar} disabled={!qtdFiltros && !filtros.q} className="botao-secundario w-full mt-5 disabled:opacity-40 disabled:cursor-not-allowed">
@@ -133,10 +136,13 @@ export default function Busca() {
   return (
     <main className="max-w-6xl mx-auto px-4 md:px-6 py-6">
       <section className="mb-6">
-        <p className="text-sm text-gray-500 font-semibold">
-          📍 {usuario.cidade}
-          {usuario.bairro ? ` · ${usuario.bairro}` : ''}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 font-semibold">
+          <p>
+            📍 {usuario.cidade}
+            {usuario.bairro ? ` · ${usuario.bairro}` : ''}
+          </p>
+          <StatusLocalizacao />
+        </div>
         <h1 className="text-2xl md:text-3xl font-extrabold mt-1">Encontre um lar temporário para seu pet</h1>
 
         <form className="mt-4 flex gap-2" onSubmit={buscar} role="search">

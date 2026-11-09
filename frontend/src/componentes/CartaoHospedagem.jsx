@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { formatarDistancia, formatarMoeda } from '../utils/formatar'
+import { descreverDistancia, formatarMoeda } from '../utils/formatar'
 import { NotaResumo } from './Estrelas'
 
 export default function CartaoHospedagem({ hospedagem, busca }) {
@@ -12,7 +12,7 @@ export default function CartaoHospedagem({ hospedagem, busca }) {
           <NotaResumo avaliacoes={hospedagem.avaliacoesResumo} />
         </div>
         <p className="text-sm text-gray-500">
-          {formatarDistancia(hospedagem.distanciaKm)} · {hospedagem.bairro} · {hospedagem.resumo}
+          {descreverDistancia(hospedagem.distancia)} ·{hospedagem.bairro} · {hospedagem.resumo}
         </p>
         <p className="mt-3">
           <span className="text-xl font-extrabold text-primaria">{formatarMoeda(hospedagem.preco)}</span>{' '}

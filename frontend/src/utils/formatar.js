@@ -5,7 +5,9 @@ export const TAXA_PLATAFORMA = 12
 export const formatarMoeda = (valor) =>
   `R$ ${Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 
-export const formatarDistancia = (km) => `${km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`
+export const formatarDistancia = (km) => `${km.toLocaleString('pt-BR', { maximumFractionDigits: km < 10 ? 1 : 0 })} km`
+
+export const descreverDistancia = ({ km, aproximada }) => `${aproximada ? '~' : ''}${formatarDistancia(km)}`
 
 export const iniciais = (nome = '') =>
   nome

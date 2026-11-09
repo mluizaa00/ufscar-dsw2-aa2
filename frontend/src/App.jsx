@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './contextos/AuthContext'
 import { AvisoProvider } from './contextos/AvisoContext'
+import { LocalizacaoProvider } from './contextos/LocalizacaoContext'
 import Layout from './componentes/Layout'
 import { RotaProtegida, RotaPublica } from './componentes/Rotas'
 import Login from './paginas/Login'
@@ -41,27 +42,29 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AvisoProvider>
-          <AjustesDeNavegacao />
-          <Routes>
-            <Route element={<RotaPublica />}>
-              <Route path="/" element={<Login />} />
-              <Route path="/cadastro" element={<Cadastro />} />
-            </Route>
-            <Route element={<RotaProtegida />}>
-              <Route element={<Layout />}>
-                <Route path="/busca" element={<Busca />} />
-                <Route path="/hospedagens/:id" element={<Hospedagem />} />
-                <Route path="/hospedagens/:id/reservar" element={<Reserva />} />
-                <Route path="/reservas" element={<Reservas />} />
-                <Route path="/reservas/:id/confirmacao" element={<Pagamento />} />
-                <Route path="/pets" element={<Pets />} />
-                <Route path="/perfil" element={<Perfil />} />
+        <LocalizacaoProvider>
+          <AvisoProvider>
+            <AjustesDeNavegacao />
+            <Routes>
+              <Route element={<RotaPublica />}>
+                <Route path="/" element={<Login />} />
+                <Route path="/cadastro" element={<Cadastro />} />
               </Route>
-            </Route>
-            <Route path="*" element={<NaoEncontrada />} />
-          </Routes>
-        </AvisoProvider>
+              <Route element={<RotaProtegida />}>
+                <Route element={<Layout />}>
+                  <Route path="/busca" element={<Busca />} />
+                  <Route path="/hospedagens/:id" element={<Hospedagem />} />
+                  <Route path="/hospedagens/:id/reservar" element={<Reserva />} />
+                  <Route path="/reservas" element={<Reservas />} />
+                  <Route path="/reservas/:id/confirmacao" element={<Pagamento />} />
+                  <Route path="/pets" element={<Pets />} />
+                  <Route path="/perfil" element={<Perfil />} />
+                </Route>
+              </Route>
+              <Route path="*" element={<NaoEncontrada />} />
+            </Routes>
+          </AvisoProvider>
+        </LocalizacaoProvider>
       </AuthProvider>
     </BrowserRouter>
   )

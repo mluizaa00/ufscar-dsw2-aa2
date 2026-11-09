@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
+import { useLocalizacao } from '../contextos/LocalizacaoContext'
 import { useRequisicao } from '../hooks/useRequisicao'
 import { api } from '../servicos/api'
 import { diasOcupados } from '../servicos/disponibilidade'
@@ -9,7 +10,7 @@ import ResumoPreco, { calcularValores } from '../componentes/ResumoPreco'
 import { NotaResumo } from '../componentes/Estrelas'
 import { Alerta, Carregando, MensagemErro, Vazio } from '../componentes/Estados'
 import { validarPeriodo } from './Hospedagem'
-import { PAGAMENTOS, PORTES, emojiPet, formatarDistancia, gerarCodigoReserva, petCompativel, resumirAvaliacoes, rotuloEspecie } from '../utils/formatar'
+import { PAGAMENTOS, PORTES, descreverDistancia, emojiPet, gerarCodigoReserva, petCompativel, resumirAvaliacoes, rotuloEspecie } from '../utils/formatar'
 import { contarNoites, formatarNoites, formatarPeriodo, hoje, periodosSobrepoem, somarDias } from '../utils/datas'
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms))
@@ -17,6 +18,7 @@ const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms))
 export default function Reserva() {
   const { id } = useParams()
   const { usuario } = useAuth()
+  const { distanciaAte } = useLocalizacao()
   const navegar = useNavigate()
   const [params] = useSearchParams()
   const [form, setForm] = useState({
@@ -171,7 +173,7 @@ export default function Reserva() {
               <div>
                 <p className="font-extrabold">{h.nome}</p>
                 <p className="text-sm text-gray-500">
-                  <NotaResumo avaliacoes={resumirAvaliacoes(h.avaliacoes)} mostrarTotal={false} /> · {formatarDistancia(h.distanciaKm)}
+                  <NotaResumo avaliacoes={resumirAvaliacoes(h.avaliacoes)} mostrarTotal={false} /> · {descreverDistancia(distanciaAte(h))}
                 </p>
               </div>
             </div>
