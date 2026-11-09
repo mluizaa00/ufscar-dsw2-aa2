@@ -1,0 +1,13 @@
+{
+  "name": "hospetagem-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prestart": "node scripts/preparar-banco.js",
+    "start": "json-server --watch db.json --port 3876 --delay 300",
+    "reset": "node scripts/preparar-banco.js --reset"
+  },
+  "devDependencies": {
+    "json-server": "0.17.4"
+  }
+}
