@@ -2,11 +2,17 @@
 
 Site para tutores encontrarem alguém que hospede seu pet enquanto viajam.
 
-Projeto da disciplina Desenvolvimento de Software para Web 2 (UFSCar).
+Projeto da disciplina Desenvolvimento de Software para Web 2 (UFSCar). Aplicativo em React com a lógica completa, consumindo uma API REST pela rede.
 
-- **Fase 1:** telas em HTML e Tailwind CSS.
-- **Fase 2:** aplicativo em React com a lógica completa, consumindo uma API REST pela rede.
+## Integrantes
 
+- Maria Luiza Fernandes Prestes Cesar
+- Yasmin Victoria Oliveira
+- Carlos Alberto Magalhaes Neto
+
+## API Externa
+
+Como API externa, estamos integrando com a Geolocalização para poder exibir hospedagens próximas do meu local.
 ## Como rodar
 
 São dois processos: a API (json-server) e o front-end (Vite + React).
