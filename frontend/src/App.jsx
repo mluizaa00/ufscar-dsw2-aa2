@@ -32,10 +32,10 @@ function AjustesDeNavegacao() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
-    const titulo = TITULOS.find(([padrao]) => padrao.test(pathname))?.[1]
-    document.title = titulo ? `${titulo} · Hospetagem` : 'Hospetagem'
   }, [pathname])
-  return null
+
+  const titulo = TITULOS.find(([padrao]) => padrao.test(pathname))?.[1]
+  return <title>{titulo ? `${titulo} · Hospetagem` : 'Hospetagem'}</title>
 }
 
 export default function App() {
