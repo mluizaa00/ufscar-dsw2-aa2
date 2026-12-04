@@ -30,12 +30,14 @@ const salvarSessao = (usuario) => {
 export function AuthProvider({ children }) {
   // Passa a função e não lerSessao(): inicialização preguiçosa, o localStorage só é lido no primeiro render
   const [usuario, setUsuario] = useState(lerSessao)
+  const [saiu, setSaiu] = useState(false)
 
   // useCallback mantém a mesma referência entre renders, então pode ser dependência de efeito sem dispará-lo à toa
   const atualizarSessao = useCallback((novo) => {
     const limpo = novo ? semSenha(novo) : null
     salvarSessao(limpo)
     setUsuario(limpo)
+    setSaiu(false)
   }, [])
 
   // Ao abrir o app revalida o usuário salvo no servidor; em dev o StrictMode faz essa requisição aparecer duas vezes
@@ -84,12 +86,16 @@ export function AuthProvider({ children }) {
     [usuario, atualizarSessao],
   )
 
-  const sair = useCallback(() => atualizarSessao(null), [atualizarSessao])
+  // saiu diferencia o logout da sessão que caiu sozinha, para a RotaProtegida não guardar a página atual como destino
+  const sair = useCallback(() => {
+    atualizarSessao(null)
+    setSaiu(true)
+  }, [atualizarSessao])
 
   // useMemo evita um objeto novo a cada render, que re-renderizaria todos os consumidores do contexto
   const valor = useMemo(
-    () => ({ usuario, entrar, cadastrar, atualizarPerfil, sair }),
-    [usuario, entrar, cadastrar, atualizarPerfil, sair],
+    () => ({ usuario, saiu, entrar, cadastrar, atualizarPerfil, sair }),
+    [usuario, saiu, entrar, cadastrar, atualizarPerfil, sair],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

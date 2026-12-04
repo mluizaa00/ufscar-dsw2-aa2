@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
 import { useAviso } from '../contextos/AvisoContext'
 import { useRequisicao } from '../hooks/useRequisicao'
@@ -19,7 +19,6 @@ const validarPerfil = (dados) => {
 export default function Perfil() {
   const { usuario, atualizarPerfil, sair } = useAuth()
   const avisar = useAviso()
-  const navegar = useNavigate()
   // null é modo leitura; um objeto é o rascunho do formulário, separado do usuario até salvar
   const [editando, setEditando] = useState(null)
   const [erros, setErros] = useState({})
@@ -66,8 +65,8 @@ export default function Perfil() {
   }
 
   const encerrarSessao = () => {
+    // Não navega daqui: sem usuário, a RotaProtegida manda para o login
     sair()
-    navegar('/', { replace: true })
   }
 
   const dadosPessoais = [

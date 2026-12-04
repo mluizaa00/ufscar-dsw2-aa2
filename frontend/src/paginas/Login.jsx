@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
 import PainelBoasVindas from '../componentes/PainelBoasVindas'
 import { Alerta, ErroCampo } from '../componentes/Estados'
@@ -8,8 +8,6 @@ const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Login() {
   const { entrar } = useAuth()
-  const navegar = useNavigate()
-  const { state } = useLocation()
   const [form, setForm] = useState({ email: '', senha: '' })
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -32,9 +30,8 @@ export default function Login() {
     if (!validar()) return
     setEnviando(true)
     try {
+      // Não navega daqui: com o usuário gravado, a RotaPublica leva para a página de origem ou para a busca
       await entrar(form.email, form.senha)
-      // Volta para a página que o usuário tentou abrir antes de cair no login (state enviado pela RotaProtegida)
-      navegar(state?.destino ?? '/busca', { replace: true })
     } catch (erro) {
       setErroGeral(erro.message)
       setEnviando(false)

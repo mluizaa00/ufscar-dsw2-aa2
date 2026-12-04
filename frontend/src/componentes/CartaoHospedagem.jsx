@@ -13,7 +13,7 @@ export default function CartaoHospedagem({ hospedagem, busca }) {
           <NotaResumo avaliacoes={hospedagem.avaliacoesResumo} />
         </div>
         <p className="text-sm text-gray-500">
-          {descreverDistancia(hospedagem.distancia)} ·{hospedagem.bairro} · {hospedagem.resumo}
+          {descreverDistancia(hospedagem.distancia)} · {hospedagem.bairro} · {hospedagem.resumo}
         </p>
         <p className="mt-3">
           {/* {' '} força um espaço: o JSX descarta os espaços nas quebras de linha entre elementos */}

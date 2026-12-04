@@ -33,3 +33,37 @@ test('obterPosicao desiste se o navegador nunca responde', async () => {
   const geolocalizacao = { getCurrentPosition: () => {} }
   await assert.rejects(obterPosicao({ geolocalizacao, tempoLimite: 10 }), { motivo: FALHAS.tempoEsgotado })
 })
+
+const permissaoPendente = () => {
+  const ouvintes = []
+  return {
+    state: 'prompt',
+    addEventListener: (_tipo, ouvinte) => ouvintes.push(ouvinte),
+    responder() {
+      this.state = 'granted'
+      ouvintes.forEach((ouvinte) => ouvinte())
+    },
+  }
+}
+
+test('obterPosicao espera o usuário responder ao pedido de permissão', async () => {
+  const status = permissaoPendente()
+  const permissoes = { query: async () => status }
+  const geolocalizacao = {
+    getCurrentPosition: (ok) => setTimeout(() => ok({ coords: { latitude: -22, longitude: -47 }, timestamp: 1 }), 1200),
+  }
+  assert.deepEqual(await obterPosicao({ geolocalizacao, permissoes, tempoLimite: 10, tempoPermissao: 5000 }), {
+    latitude: -22,
+    longitude: -47,
+    obtidaEm: 1,
+  })
+})
+
+test('obterPosicao volta ao tempo normal depois que o usuário responde', async () => {
+  const status = permissaoPendente()
+  const permissoes = { query: async () => status }
+  const geolocalizacao = { getCurrentPosition: () => setTimeout(() => status.responder(), 20) }
+  const inicio = Date.now()
+  await assert.rejects(obterPosicao({ geolocalizacao, permissoes, tempoLimite: 10, tempoPermissao: 5000 }), { motivo: FALHAS.tempoEsgotado })
+  assert.ok(Date.now() - inicio < 3000)
+})

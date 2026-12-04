@@ -2,14 +2,16 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
 
 export function RotaProtegida() {
-  const { usuario } = useAuth()
+  const { usuario, saiu } = useAuth()
   const local = useLocation()
-  // replace não deixa a rota protegida no histórico; state leva a URL de origem para o Login voltar a ela depois
-  return usuario ? <Outlet /> : <Navigate to="/" replace state={{ destino: local.pathname + local.search }} />
+  if (usuario) return <Outlet />
+  // replace não deixa a rota protegida no histórico; state guarda a URL de origem, exceto quando a pessoa clicou em sair
+  return <Navigate to="/" replace state={saiu ? null : { destino: local.pathname + local.search }} />
 }
 
 export function RotaPublica() {
   const { usuario } = useAuth()
-  // Quem já está logado não vê login nem cadastro: vai direto para a busca
-  return usuario ? <Navigate to="/busca" replace /> : <Outlet />
+  const { state } = useLocation()
+  // Só o guarda redireciona depois do login: o React Router navega em transição, e um navigate na página perdia a corrida para este Navigate
+  return usuario ? <Navigate to={state?.destino ?? '/busca'} replace /> : <Outlet />
 }

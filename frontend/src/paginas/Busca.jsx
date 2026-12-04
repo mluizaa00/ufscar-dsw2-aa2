@@ -8,8 +8,9 @@ import StatusLocalizacao from '../componentes/StatusLocalizacao'
 import { Carregando, MensagemErro, Vazio } from '../componentes/Estados'
 import { diasOcupados, periodoDisponivel } from '../servicos/disponibilidade'
 import { carregarHospedagens } from '../servicos/consultas'
+import { validarPeriodo } from './Hospedagem'
 import { PORTES, resumirAvaliacoes } from '../utils/formatar'
-import { contarNoites, hoje, somarDias } from '../utils/datas'
+import { hoje, somarDias } from '../utils/datas'
 
 const PRECO_PADRAO = 100
 const RAIOS = [3, 5, 10, 20]
@@ -62,8 +63,10 @@ export default function Busca() {
     atualizar({ [chave]: atuais.includes(valor) ? atuais.filter((v) => v !== valor) : [...atuais, valor] })
   }
 
-  const periodoValido = filtros.checkin && filtros.checkout && contarNoites(filtros.checkin, filtros.checkout) > 0
-  const periodoInvalido = filtros.checkin && filtros.checkout && !periodoValido
+  const temPeriodo = Boolean(filtros.checkin && filtros.checkout)
+  // Mesma validação da Hospedagem e da Reserva; a disponibilidade é filtrada por hospedagem, então aqui nenhum dia conta como ocupado
+  const erroPeriodo = temPeriodo ? validarPeriodo({ checkin: filtros.checkin, checkout: filtros.checkout, ocupados: new Set() }) : ''
+  const periodoValido = temPeriodo && !erroPeriodo
 
   const termo = normalizar(filtros.q)
   // Derivado direto no render a partir dos dados e da URL: não precisa de useState/useEffect para ficar sincronizado
@@ -124,7 +127,7 @@ export default function Busca() {
           <input id="filtro-checkout" type="date" min={filtros.checkin ? somarDias(filtros.checkin, 1) : hoje()} value={filtros.checkout} onChange={(e) => atualizar({ checkout: e.target.value })} className="campo px-3" />
         </div>
       </div>
-      {periodoInvalido && <p className="text-sm text-perigo font-semibold mt-1">O check-out deve ser depois do check-in.</p>}
+      {erroPeriodo && <p className="text-sm text-perigo font-semibold mt-1">{erroPeriodo}</p>}
 
       <label htmlFor="filtro-preco" className="rotulo mt-4">Preço máximo: R$ {filtros.precoMax}/noite</label>
       <input id="filtro-preco" type="range" min="20" max={PRECO_PADRAO} step="5" value={filtros.precoMax} onChange={(e) => atualizar({ precoMax: Number(e.target.value) === PRECO_PADRAO ? '' : e.target.value })} className="w-full accent-primaria" />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../contextos/AuthContext'
 import { useAviso } from '../contextos/AvisoContext'
 import PainelBoasVindas from '../componentes/PainelBoasVindas'
@@ -24,7 +24,6 @@ export const validarCadastro = (form) => {
 export default function Cadastro() {
   const { cadastrar } = useAuth()
   const avisar = useAviso()
-  const navegar = useNavigate()
   const [form, setForm] = useState(VAZIO)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -49,7 +48,6 @@ export default function Cadastro() {
       const { confirmar: _confirmar, termos: _termos, ...dados } = form
       const criado = await cadastrar({ ...dados, nome: dados.nome.trim(), cidade: dados.cidade.trim(), bairro: dados.bairro.trim() })
       avisar(`Bem-vinda(o), ${criado.nome.split(' ')[0]}! Cadastre seus pets para reservar.`)
-      navegar('/busca', { replace: true })
     } catch (erro) {
       setErroGeral(erro.message)
       setEnviando(false)
