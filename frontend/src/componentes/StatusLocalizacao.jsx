@@ -4,6 +4,7 @@ import { FALHAS } from '../servicos/localizacao'
 const MENSAGENS = {
   buscando: { texto: 'Obtendo sua localização...', classe: 'text-gray-500' },
   ativa: { texto: 'Usando sua localização', classe: 'text-primaria' },
+  // Chave computada: usa o valor da constante ('negada') como nome da propriedade
   [FALHAS.negada]: { texto: 'Localização negada, mostrando distâncias aproximadas', classe: 'text-orange-700', podeTentar: true },
   [FALHAS.indisponivel]: { texto: 'Localização indisponível, mostrando distâncias aproximadas', classe: 'text-orange-700', podeTentar: true },
   [FALHAS.tempoEsgotado]: { texto: 'Localização demorou demais, mostrando distâncias aproximadas', classe: 'text-orange-700', podeTentar: true },

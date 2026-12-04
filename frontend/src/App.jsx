@@ -28,24 +28,30 @@ const TITULOS = [
   [/^\/perfil/, 'Meu perfil'],
 ]
 
+// Componente separado para poder chamar useLocation, que precisa estar dentro do BrowserRouter
 function AjustesDeNavegacao() {
   const { pathname } = useLocation()
   useEffect(() => {
+    // Depende só do pathname: mudar a query (?q=...) não rola a página para o topo
     window.scrollTo(0, 0)
   }, [pathname])
 
   const titulo = TITULOS.find(([padrao]) => padrao.test(pathname))?.[1]
+  // O <title> fica dentro do div#root no JSX, mas o React 19 trata como metadado e o insere no <head>, onde o navegador lê o nome da aba
   return <title>{titulo ? `${titulo} · Hospetagem` : 'Hospetagem'}</title>
 }
 
 export default function App() {
   return (
+    // BrowserRouter usa a History API (pushState): a URL muda sem recarregar a página
     <BrowserRouter>
       <AuthProvider>
+        {/* A ordem importa: LocalizacaoProvider chama useAuth, então precisa ficar dentro do AuthProvider */}
         <LocalizacaoProvider>
           <AvisoProvider>
             <AjustesDeNavegacao />
             <Routes>
+              {/* Rota sem path é rota de layout: só envolve as filhas, que aparecem no <Outlet /> dela */}
               <Route element={<RotaPublica />}>
                 <Route path="/" element={<Login />} />
                 <Route path="/cadastro" element={<Cadastro />} />
@@ -61,6 +67,7 @@ export default function App() {
                   <Route path="/perfil" element={<Perfil />} />
                 </Route>
               </Route>
+              {/* Curinga: casa com qualquer URL que nenhuma rota acima pegou */}
               <Route path="*" element={<NaoEncontrada />} />
             </Routes>
           </AvisoProvider>

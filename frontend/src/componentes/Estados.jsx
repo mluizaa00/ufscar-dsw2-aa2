@@ -7,6 +7,7 @@ export function Carregando({ texto = 'Carregando...' }) {
   )
 }
 
+// role="alert" faz o leitor de tela anunciar a mensagem assim que ela aparece
 export function MensagemErro({ erro, aoTentarDeNovo }) {
   return (
     <div className="cartao p-6 text-center max-w-md mx-auto my-10" role="alert">
@@ -22,11 +23,13 @@ export function MensagemErro({ erro, aoTentarDeNovo }) {
   )
 }
 
+// children é o que for escrito entre <Vazio> e </Vazio>
 export function Vazio({ emoji, titulo, texto, children }) {
   return (
     <div className="cartao p-8 text-center">
       <p className="text-5xl">{emoji}</p>
       <p className="font-extrabold text-lg mt-3">{titulo}</p>
+      {/* && só renderiza o <p> se texto for truthy (cuidado: com o número 0 o React mostraria "0") */}
       {texto && <p className="text-gray-500 mt-1">{texto}</p>}
       {children}
     </div>
@@ -34,6 +37,7 @@ export function Vazio({ emoji, titulo, texto, children }) {
 }
 
 export function ErroCampo({ mensagem }) {
+  // Retornar null faz o componente não renderizar nada
   return mensagem ? <p className="text-sm text-perigo font-semibold mt-1">{mensagem}</p> : null
 }
 

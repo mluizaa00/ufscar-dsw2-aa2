@@ -15,6 +15,7 @@ export default function Login() {
   const [erroGeral, setErroGeral] = useState('')
   const [enviando, setEnviando] = useState(false)
 
+  // Propriedade computada: um único handler atualiza o campo cujo atributo name disparou o evento
   const alterar = (evento) => setForm({ ...form, [evento.target.name]: evento.target.value })
 
   const validar = () => {
@@ -32,6 +33,7 @@ export default function Login() {
     setEnviando(true)
     try {
       await entrar(form.email, form.senha)
+      // Volta para a página que o usuário tentou abrir antes de cair no login (state enviado pela RotaProtegida)
       navegar(state?.destino ?? '/busca', { replace: true })
     } catch (erro) {
       setErroGeral(erro.message)
@@ -53,6 +55,7 @@ export default function Login() {
           <h2 className="text-2xl font-extrabold">Entrar</h2>
           <p className="text-gray-500 mt-1">Que bom te ver de novo!</p>
 
+          {/* noValidate desliga os balões de validação do navegador para usar as mensagens próprias */}
           <form className="mt-6 space-y-4" onSubmit={enviar} noValidate>
             <Alerta>{erroGeral}</Alerta>
             <div>

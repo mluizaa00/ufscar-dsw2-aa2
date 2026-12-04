@@ -19,6 +19,7 @@ export const validarPet = (pet) => {
 }
 
 function FormularioPet({ inicial, aoSalvar, aoFechar }) {
+  // O modal é montado do zero a cada abertura (renderização condicional), então o useState pega o "inicial" atual
   const [pet, setPet] = useState(inicial)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -27,6 +28,7 @@ function FormularioPet({ inicial, aoSalvar, aoFechar }) {
   const alterar = (evento) => {
     const { name, value } = evento.target
     const proximo = { ...pet, [name]: value }
+    // Gato não tem porte grande: ao trocar a espécie corrige o porte para um valor válido
     if (name === 'especie' && value === 'gato' && pet.porte === 'grande') proximo.porte = 'medio'
     setPet(proximo)
   }
@@ -125,6 +127,7 @@ export default function Pets() {
   const remover = async () => {
     setProcessando(true)
     try {
+      // Remoção lógica: marca ativo=false para manter o histórico das reservas que apontam para o pet
       await api.patch(`/pets/${removendo.id}`, { ativo: false })
       avisar(`${removendo.nome} foi removido(a).`)
       setRemovendo(null)
@@ -170,6 +173,7 @@ export default function Pets() {
                     {quantidade ? `${quantidade} ${quantidade === 1 ? 'hospedagem' : 'hospedagens'}` : 'Nenhuma hospedagem ainda'}
                   </p>
                   <div className="flex gap-2 mt-4 pt-4 border-t border-gray-100">
+                    {/* Idade vira string porque o value do input type="number" é sempre string */}
                     <button onClick={() => setEditando({ ...pet, idade: String(pet.idade) })} className="flex-1 py-2 rounded-xl border border-gray-300 font-semibold text-sm hover:bg-fundo cursor-pointer">
                       ✏️ Editar
                     </button>

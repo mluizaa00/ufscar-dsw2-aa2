@@ -13,6 +13,7 @@ import { validarPeriodo } from './Hospedagem'
 import { PAGAMENTOS, PORTES, descreverDistancia, emojiPet, gerarCodigoReserva, petCompativel, resumirAvaliacoes, rotuloEspecie } from '../utils/formatar'
 import { contarNoites, formatarNoites, formatarPeriodo, hoje, periodosSobrepoem, somarDias } from '../utils/datas'
 
+// Atraso artificial para simular o processamento do pagamento
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms))
 
 export default function Reserva() {
@@ -42,8 +43,10 @@ export default function Reserva() {
   const h = hospedagem.dados
   const petsCompativeis = pets.dados.filter((pet) => petCompativel(h, pet))
   const noites = contarNoites(form.checkin, form.checkout)
+  // Valores de input e da URL são sempre string e o id do json-server é número, por isso o String()
   const petEscolhido = petsCompativeis.some((p) => String(p.id) === form.petId) ? form.petId : String(petsCompativeis[0]?.id ?? '')
   const alterar = (campo, valor) => {
+    // Spread cria um objeto novo: o React compara o estado por referência e só re-renderiza se for outro objeto
     setForm({ ...form, [campo]: valor })
     setErro('')
   }
@@ -64,10 +67,12 @@ export default function Reserva() {
   const confirmar = async () => {
     setErro('')
     const pet = petsCompativeis.find((p) => String(p.id) === petEscolhido)
+    // return setErro(...) é atalho para mostrar o erro e sair da função na mesma linha
     if (!pet) return setErro('Escolha qual pet vai se hospedar.')
 
     setProcessando(true)
     try {
+      // Busca as reservas de novo na hora de pagar porque alguém pode ter reservado depois que a página carregou
       const reservasHospedagem = await api.get(`/reservas?hospedagemId=${h.id}&status_ne=cancelada`)
       const problema = validarPeriodo({ ...form, ocupados: diasOcupados(h, reservasHospedagem) })
       if (problema) throw new Error(problema)
@@ -93,6 +98,7 @@ export default function Reserva() {
         avaliada: false,
         criadaEm: new Date().toISOString(),
       })
+      // replace: o voltar do navegador não retorna ao formulário já pago; no sucesso processando não volta a false porque a página desmonta
       navegar(`/reservas/${criada.id}/confirmacao`, { replace: true })
     } catch (falhaReserva) {
       setErro(falhaReserva.message)

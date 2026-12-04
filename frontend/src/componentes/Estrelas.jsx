@@ -9,6 +9,7 @@ export function Estrelas({ nota }) {
 
 export function SeletorEstrelas({ valor, aoMudar }) {
   return (
+    // radiogroup + role="radio" faz o leitor de tela tratar as estrelas como escolha única
     <div className="flex gap-1 text-4xl" role="radiogroup" aria-label="Nota">
       {[1, 2, 3, 4, 5].map((nota) => (
         <button

@@ -8,7 +8,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="bg-fundo text-texto">
+  <!-- Ponto de montagem: o createRoot do main.jsx renderiza o app inteiro aqui dentro -->
   <div id="root"></div>
+  <!-- Em dev o Vite transforma o JSX sob demanda; no build esse caminho vira o bundle final com hash no nome -->
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

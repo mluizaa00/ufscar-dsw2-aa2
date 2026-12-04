@@ -16,6 +16,7 @@ export default function Layout() {
   const { pathname } = useLocation()
   const naBusca = ROTAS_DE_BUSCA.some((rota) => pathname.startsWith(rota))
 
+  // Função que devolve função: fixa o "para" e entrega ao NavLink a função que recebe { isActive }
   const ativoNoTopo = (para) => ({ isActive }) =>
     isActive || (para === '/busca' && naBusca) ? 'text-primaria' : 'hover:text-primaria'
 
@@ -33,6 +34,7 @@ export default function Layout() {
           </Link>
           <nav className="hidden md:flex items-center gap-8 font-semibold text-gray-500">
             {LINKS.slice(0, 3).map((link) => (
+              // NavLink aceita função em className e passa isActive = true quando a URL bate com o "to"
               <NavLink key={link.para} to={link.para} className={ativoNoTopo(link.para)}>
                 {link.texto}
               </NavLink>
@@ -52,6 +54,7 @@ export default function Layout() {
         </div>
       </header>
 
+      {/* Outlet é onde o React Router renderiza a página filha que casou com a URL */}
       <Outlet />
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 grid grid-cols-4 z-30">

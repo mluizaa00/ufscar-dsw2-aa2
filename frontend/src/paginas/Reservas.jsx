@@ -40,6 +40,7 @@ function ModalAvaliacao({ reserva, usuario, aoFechar, aoConcluir }) {
         nota,
         texto: texto.trim(),
       })
+      // Marca a reserva para o botão Avaliar não aparecer de novo
       await api.patch(`/reservas/${reserva.id}`, { avaliada: true })
       aoConcluir()
     } catch (falha) {
@@ -79,7 +80,9 @@ export default function Reservas() {
   if (carregando) return <Carregando texto="Buscando suas reservas..." />
 
   const reservas = dados
+    // "Em andamento" e "concluída" são calculados pela data de hoje, não ficam salvos no banco
     .map((reserva) => ({ ...reserva, situacao: statusReserva(reserva) }))
+    // Ordena por status; no empate a diferença é 0 (falsy) e o || desempata pela data
     .sort((a, b) => ORDEM_STATUS[a.situacao] - ORDEM_STATUS[b.situacao] || (a.situacao === 'confirmada' ? a.checkin.localeCompare(b.checkin) : b.checkin.localeCompare(a.checkin)))
   const visiveis = reservas.filter((reserva) => ABAS[aba].filtro(reserva.situacao))
 

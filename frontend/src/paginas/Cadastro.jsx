@@ -32,6 +32,7 @@ export default function Cadastro() {
 
   const alterar = (evento) => {
     const { name, value, type, checked } = evento.target
+    // Checkbox usa checked e não value; o telefone passa pela máscara a cada tecla
     const valor = type === 'checkbox' ? checked : name === 'telefone' ? formatarTelefone(value) : value
     setForm({ ...form, [name]: valor })
   }
@@ -44,6 +45,7 @@ export default function Cadastro() {
     if (Object.keys(novos).length) return
     setEnviando(true)
     try {
+      // Tira confirmar e termos do objeto para não gravá-los no banco
       const { confirmar: _confirmar, termos: _termos, ...dados } = form
       const criado = await cadastrar({ ...dados, nome: dados.nome.trim(), cidade: dados.cidade.trim(), bairro: dados.bairro.trim() })
       avisar(`Bem-vinda(o), ${criado.nome.split(' ')[0]}! Cadastre seus pets para reservar.`)
@@ -54,6 +56,7 @@ export default function Cadastro() {
     }
   }
 
+  // Função chamada como {campo(...)} e não componente <Campo />: um componente definido aqui seria recriado a cada render e o input perderia o foco
   const campo = (nome, rotulo, props = {}) => (
     <div className={props.largo ? 'sm:col-span-2' : ''}>
       <label htmlFor={nome} className="rotulo">{rotulo}</label>

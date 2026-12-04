@@ -1,6 +1,7 @@
 import { TAXA_PLATAFORMA, formatarMoeda } from '../utils/formatar'
 import { formatarNoites } from '../utils/datas'
 
+// Exportada para a Reserva gravar no banco exatamente os valores que este resumo mostra
 export const calcularValores = (preco, noites) => {
   const valorDiarias = preco * noites
   return { valorDiarias, taxa: TAXA_PLATAFORMA, total: valorDiarias + TAXA_PLATAFORMA }

@@ -4,15 +4,19 @@ export default function Modal({ titulo, aoFechar, children }) {
   useEffect(() => {
     const aoTeclar = (evento) => evento.key === 'Escape' && aoFechar()
     document.addEventListener('keydown', aoTeclar)
+    // Trava a rolagem da página que fica atrás do modal
     document.body.style.overflow = 'hidden'
+    // Cleanup: roda quando o modal desmonta (ou antes de refazer o efeito), tira o listener e devolve a rolagem
     return () => {
       document.removeEventListener('keydown', aoTeclar)
       document.body.style.overflow = ''
     }
+  // Se o pai passar uma arrow function nova a cada render, o efeito é refeito a cada render (não quebra, só repete)
   }, [aoFechar])
 
   return (
     <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={aoFechar}>
+      {/* O stopPropagation desta caixa impede que um clique dentro dela suba até o fundo escuro e feche o modal */}
       <div
         role="dialog"
         aria-modal="true"

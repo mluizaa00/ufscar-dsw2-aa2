@@ -37,6 +37,7 @@ export const resumirAvaliacoes = (avaliacoes = []) => {
   return { total, media: media.toFixed(1) }
 }
 
+// Status calculado a partir das datas; referencia tem valor padrão para os testes poderem fixar o "hoje"
 export const statusReserva = (reserva, referencia = hoje()) => {
   if (reserva.status === 'cancelada') return 'cancelada'
   if (reserva.checkout <= referencia) return 'concluida'
@@ -54,6 +55,7 @@ export const ROTULOS_STATUS = {
 export const petCompativel = (hospedagem, pet) =>
   hospedagem.aceita.includes(pet.especie) && hospedagem.portes.includes(pet.porte)
 
+// Baseado no timestamp: simples, mas não garante unicidade com várias reservas no mesmo milissegundo
 export const gerarCodigoReserva = () => `HSP-${Date.now().toString().slice(-6)}`
 
 export const formatarTelefone = (valor) => {

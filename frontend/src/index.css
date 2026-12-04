@@ -1,5 +1,7 @@
+/* Tailwind v4: a configuração fica no próprio CSS, sem tailwind.config.js */
 @import "tailwindcss";
 
+/* Cada --color-x vira classes como bg-x, text-x e border-x */
 @theme {
   --font-sans: "Nunito", sans-serif;
   --color-primaria: #2e7d6b;
@@ -12,6 +14,7 @@
   --color-perigo: #dc2626;
 }
 
+/* @apply junta utilitários numa classe; na camada components os utilitários escritos no HTML ainda conseguem sobrescrever */
 @layer components {
   .botao-primario {
     @apply bg-primaria text-white font-bold rounded-xl px-5 py-3 hover:bg-primaria-escura transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed;

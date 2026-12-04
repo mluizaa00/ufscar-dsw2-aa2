@@ -5,7 +5,9 @@ const DIAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 
 const montarDias = (ano, mes) => {
   const primeiro = new Date(ano, mes, 1)
+  // Dia 0 do mês seguinte é o último dia deste mês, então getDate() dá quantos dias o mês tem
   const total = new Date(ano, mes + 1, 0).getDate()
+  // Células vazias para o dia 1 cair na coluna certa (getDay: 0 = domingo)
   const vazios = Array.from({ length: primeiro.getDay() }, () => null)
   const dias = Array.from({ length: total }, (_, i) => paraIso(new Date(ano, mes, i + 1)))
   return [...vazios, ...dias]
@@ -13,6 +15,7 @@ const montarDias = (ano, mes) => {
 
 export default function Calendario({ checkin, checkout, ocupados, aoSelecionar }) {
   const referencia = deIso(checkin || hoje())
+  // O valor inicial do useState só vale na montagem: se o checkin mudar depois, o mês visível não acompanha
   const [mesVisivel, setMesVisivel] = useState({ ano: referencia.getFullYear(), mes: referencia.getMonth() })
   const dataHoje = hoje()
   const primeiroMesPermitido = deIso(dataHoje)
@@ -21,11 +24,14 @@ export default function Calendario({ checkin, checkout, ocupados, aoSelecionar }
     (mesVisivel.ano === primeiroMesPermitido.getFullYear() && mesVisivel.mes > primeiroMesPermitido.getMonth())
 
   const mudarMes = (delta) =>
+    // Atualização funcional: recebe sempre o estado mais recente, seguro com cliques seguidos
     setMesVisivel(({ ano, mes }) => {
+      // O Date corrige o estouro sozinho: mês 12 vira janeiro do ano seguinte
       const nova = new Date(ano, mes + delta, 1)
       return { ano: nova.getFullYear(), mes: nova.getMonth() }
     })
 
+  // Datas ISO (AAAA-MM-DD) comparadas como string mantêm a ordem cronológica
   const indisponivel = (dia) => dia < dataHoje || ocupados.has(dia)
   const selecionado = (dia) => dia === checkin || (checkin && checkout && dia > checkin && dia <= checkout)
 
@@ -39,6 +45,7 @@ export default function Calendario({ checkin, checkout, ocupados, aoSelecionar }
   }
 
   const desabilitado = (dia) => {
+    // Escolhendo o checkout, dia ocupado fica clicável: a noite do checkout não é dormida
     if (checkin && !checkout && dia > checkin) return dia < dataHoje
     return indisponivel(dia)
   }
@@ -71,6 +78,7 @@ export default function Calendario({ checkin, checkout, ocupados, aoSelecionar }
       </div>
 
       <div className="grid grid-cols-7 gap-1 text-center text-sm font-semibold">
+        {/* key estável pela data; as células vazias não têm dado próprio e usam o índice */}
         {montarDias(mesVisivel.ano, mesVisivel.mes).map((dia, i) =>
           dia ? (
             <button

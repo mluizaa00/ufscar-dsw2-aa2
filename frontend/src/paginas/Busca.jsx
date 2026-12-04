@@ -19,14 +19,17 @@ const ORDENACOES = {
   nota: { rotulo: 'Melhor avaliadas', comparar: (a, b) => b.avaliacoesResumo.media - a.avaliacoesResumo.media },
 }
 
+// NFD separa a letra do acento e a regex remove os acentos, então "sao" encontra "São"
 const normalizar = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const lista = (valor) => (valor ? valor.split(',') : [])
 
 export default function Busca() {
   const { usuario } = useAuth()
   const { distanciaAte } = useLocalizacao()
+  // Filtros vivem na URL: o link pode ser compartilhado e voltar/avançar do navegador restaura a busca
   const [params, setParams] = useSearchParams()
   const [painelAberto, setPainelAberto] = useState(false)
+  // O texto digitado fica em estado local e só vai para a URL no submit, para não filtrar a cada tecla
   const [textoBusca, setTextoBusca] = useState(params.get('q') ?? '')
   const hospedagens = useRequisicao('hospedagens', carregarHospedagens)
   const reservas = useRequisicao('/reservas?status_ne=cancelada')
@@ -38,6 +41,7 @@ export default function Busca() {
     checkin: params.get('checkin') ?? '',
     checkout: params.get('checkout') ?? '',
     precoMax: Number(params.get('precoMax') ?? PRECO_PADRAO),
+    // Number(null) dá 0 e o || transforma 0 em null, que significa sem filtro de raio
     raio: Number(params.get('raio')) || null,
     ordem: params.get('ordem') ?? 'distancia',
   }
@@ -49,6 +53,7 @@ export default function Busca() {
       if (vazio) novos.delete(chave)
       else novos.set(chave, Array.isArray(valor) ? valor.join(',') : valor)
     })
+    // replace: true evita criar uma entrada no histórico a cada filtro alterado
     setParams(novos, { replace: true })
   }
 
@@ -61,6 +66,7 @@ export default function Busca() {
   const periodoInvalido = filtros.checkin && filtros.checkout && !periodoValido
 
   const termo = normalizar(filtros.q)
+  // Derivado direto no render a partir dos dados e da URL: não precisa de useState/useEffect para ficar sincronizado
   const resultados = !hospedagens.dados || !reservas.dados
     ? []
     : hospedagens.dados
@@ -70,12 +76,14 @@ export default function Busca() {
       .filter((h) => !filtros.portes.length || filtros.portes.some((p) => h.portes.includes(p)))
       .filter((h) => h.preco <= filtros.precoMax && (!filtros.raio || h.distancia.km <= filtros.raio))
       .filter((h) => !periodoValido || periodoDisponivel(diasOcupados(h, reservas.dados), filtros.checkin, filtros.checkout))
+      // sort altera o array, mas aqui é uma cópia criada pelo map; ?. e ?? protegem contra ?ordem= inválido na URL
       .sort(ORDENACOES[filtros.ordem]?.comparar ?? ORDENACOES.distancia.comparar)
 
   const qtdFiltros =
     filtros.especies.length + filtros.portes.length + (periodoValido ? 1 : 0) + (filtros.precoMax < PRECO_PADRAO ? 1 : 0) + (filtros.raio ? 1 : 0)
 
   const buscar = (evento) => {
+    // Impede o submit padrão do form, que recarregaria a página
     evento.preventDefault()
     atualizar({ q: textoBusca.trim() })
   }
@@ -88,11 +96,13 @@ export default function Busca() {
   const buscaDatas = periodoValido ? `?checkin=${filtros.checkin}&checkout=${filtros.checkout}` : ''
   const erro = hospedagens.erro ?? reservas.erro
 
+  // JSX guardado em variável e usado em dois lugares (painel do celular e aside do desktop); o <> agrupa sem criar elemento no DOM
   const painelFiltros = (
     <>
       <p className="rotulo">Tipo de pet</p>
       {[['cao', 'Cães'], ['gato', 'Gatos']].map(([valor, rotulo]) => (
         <label key={valor} className="flex items-center gap-2 mb-1">
+          {/* Input controlado: checked vem da URL e o onChange muda a URL, que re-renderiza com o novo valor */}
           <input type="checkbox" checked={filtros.especies.includes(valor)} onChange={() => alternar('especies', valor)} className="accent-primaria" /> {rotulo}
         </label>
       ))}
@@ -154,6 +164,7 @@ export default function Busca() {
 
         <div className="flex gap-2 mt-4 overflow-x-auto pb-1 lg:hidden">
           <button type="button" onClick={() => setPainelAberto(!painelAberto)} className={`chip ${painelAberto || qtdFiltros ? 'chip-ativo' : 'chip-inativo'}`}>
+            {/* Ternário e não &&: com qtdFiltros = 0 o && renderizaria o número 0 na tela */}
             ⚙️ Filtros{qtdFiltros ? ` (${qtdFiltros})` : ''}
           </button>
           <button type="button" onClick={() => alternar('especies', 'cao')} className={`chip ${filtros.especies.includes('cao') ? 'chip-ativo' : 'chip-inativo'}`}>🐶 Cães</button>

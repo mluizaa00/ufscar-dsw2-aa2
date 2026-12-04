@@ -14,6 +14,7 @@ import { contarNoites, formatarMesAno, hoje, somarDias } from '../utils/datas'
 
 const CORES_AVATAR = ['bg-primaria-clara text-primaria', 'bg-secundaria-clara text-secundaria', 'bg-sky-100 text-sky-700', 'bg-lime-100 text-lime-700']
 
+// Exportada para a página de Reserva repetir a mesma validação antes de gravar
 export const validarPeriodo = ({ checkin, checkout, ocupados }) => {
   if (!checkin || !checkout) return 'Escolha as datas de check-in e check-out.'
   if (checkin < hoje()) return 'O check-in não pode ser no passado.'
@@ -34,10 +35,12 @@ export default function Hospedagem() {
   const [erro, setErro] = useState('')
   const [todasAvaliacoes, setTodasAvaliacoes] = useState(false)
 
+  // A chave inclui o id: ao abrir outra hospedagem a chave muda e o hook busca de novo
   const hospedagem = useRequisicao(`hospedagem-${id}`, (sinal) => carregarHospedagem(id, sinal))
   const reservas = useRequisicao(`/reservas?hospedagemId=${id}&status_ne=cancelada`)
   const pets = useRequisicao(`/pets?usuarioId=${usuario.id}&ativo=true`)
 
+  // Os returns antecipados vêm depois de todos os hooks: hooks precisam ser chamados sempre na mesma ordem
   const falha = hospedagem.erro ?? reservas.erro ?? pets.erro
   if (falha) {
     return (
@@ -52,9 +55,11 @@ export default function Hospedagem() {
   const h = hospedagem.dados
   const ocupados = diasOcupados(h, reservas.dados)
   const resumo = resumirAvaliacoes(h.avaliacoes)
+  // Copia antes de ordenar porque sort muda o array original, que é o estado guardado no hook
   const avaliacoes = [...h.avaliacoes].sort((a, b) => b.data.localeCompare(a.data))
   const noites = contarNoites(checkin, checkout)
   const petsCompativeis = pets.dados.filter((pet) => petCompativel(h, pet))
+  // Derivado: sem escolha explícita, o pet selecionado é o primeiro compatível
   const petSelecionado = petId || String(petsCompativeis[0]?.id ?? '')
 
   const selecionarDatas = (inicio, fim) => {
@@ -78,6 +83,7 @@ export default function Hospedagem() {
 
       <div className="grid grid-cols-4 grid-rows-2 gap-2 h-56 md:h-80 mt-4 rounded-2xl overflow-hidden">
         <div className={`col-span-4 md:col-span-2 row-span-2 ${h.cor} flex items-center justify-center text-7xl`}>{h.emoji}</div>
+        {/* A galeria é fixa e nunca reordena, então o índice como key não causa problema */}
         {h.galeria.map((emoji, i) => (
           <div key={i} className={`hidden md:flex ${['bg-primaria-clara', 'bg-amber-100', 'bg-sky-100', 'bg-lime-100'][i % 4]} items-center justify-center text-4xl`}>
             {emoji}
@@ -160,6 +166,7 @@ export default function Hospedagem() {
           </section>
         </div>
 
+        {/* scroll-mt-24 compensa o header fixo quando o link #reservar rola até aqui */}
         <aside id="reservar" className="mt-8 lg:mt-0 scroll-mt-24">
           <div className="cartao shadow-md p-6 lg:sticky lg:top-24">
             <p>
@@ -213,6 +220,7 @@ export default function Hospedagem() {
         <p>
           <span className="text-xl font-extrabold text-primaria">{formatarMoeda(h.preco)}</span> <span className="text-sm text-gray-500">/noite</span>
         </p>
+        {/* <a> comum de propósito: é âncora na mesma página, não troca de rota */}
         <a href="#reservar" className="botao-primario">Reservar</a>
       </div>
     </main>

@@ -33,8 +33,10 @@ const estadoInicial = () => {
 const temCoordenadas = (lugar) => Number.isFinite(lugar.latitude) && Number.isFinite(lugar.longitude)
 
 export function LocalizacaoProvider({ children }) {
+  // Depende de um booleano e não do objeto usuario, para o efeito não rodar de novo quando o perfil é editado
   const logado = Boolean(useAuth().usuario)
   const [{ status, posicao }, setEstado] = useState(estadoInicial)
+  // Contador de pedidos: resposta de um pedido antigo é ignorada se outro foi feito depois (evita condição de corrida)
   const ultimoPedido = useRef(0)
 
   const localizar = useCallback(() => {
@@ -58,11 +60,13 @@ export function LocalizacaoProvider({ children }) {
       if (!lerPosicaoSalva()) localizar()
       return
     }
+    // Ao sair da conta, invalida um pedido em andamento e apaga a posição salva
     ultimoPedido.current++
     salvarPosicao(null)
     setEstado(SEM_POSICAO)
   }, [logado, localizar])
 
+  // Sem posição real usa a distância fixa do banco e marca como aproximada (aparece com ~ na tela)
   const distanciaAte = useCallback(
     (hospedagem) =>
       posicao && temCoordenadas(hospedagem)

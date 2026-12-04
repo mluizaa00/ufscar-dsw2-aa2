@@ -1,3 +1,4 @@
+// node:test é o runner de testes nativo do Node, sem precisar de Jest ou Vitest
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { distanciaKm, FALHAS, obterPosicao } from './localizacao.js'

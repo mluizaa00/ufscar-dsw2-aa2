@@ -20,6 +20,7 @@ export default function Perfil() {
   const { usuario, atualizarPerfil, sair } = useAuth()
   const avisar = useAviso()
   const navegar = useNavigate()
+  // null é modo leitura; um objeto é o rascunho do formulário, separado do usuario até salvar
   const [editando, setEditando] = useState(null)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -58,6 +59,7 @@ export default function Perfil() {
       setEditando(null)
     } catch (falha) {
       setErroGeral(falha.message)
+    // finally roda tanto no sucesso quanto no erro
     } finally {
       setSalvando(false)
     }

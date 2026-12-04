@@ -18,7 +18,9 @@ export class ErroLocalizacao extends Error {
   }
 }
 
+// Recebe a geolocalização por parâmetro para os testes injetarem um objeto falso; globalThis e ?. evitam erro no Node
 export function obterPosicao({ tempoLimite = 10000, idadeMaxima = 5 * 60 * 1000, geolocalizacao = globalThis.navigator?.geolocation } = {}) {
+  // Envolve a API de callbacks do navegador numa Promise para poder usar .then/await
   return new Promise((resolver, rejeitar) => {
     if (!geolocalizacao) {
       rejeitar(new ErroLocalizacao(FALHAS.semSuporte))
@@ -37,6 +39,7 @@ export function obterPosicao({ tempoLimite = 10000, idadeMaxima = 5 * 60 * 1000,
         clearTimeout(cronometro)
         rejeitar(new ErroLocalizacao(FALHA_POR_CODIGO[erro.code] ?? FALHAS.indisponivel))
       },
+      // maximumAge aceita uma posição em cache de até 5 min em vez de consultar o GPS de novo
       { timeout: tempoLimite, maximumAge: idadeMaxima },
     )
   })
@@ -44,6 +47,7 @@ export function obterPosicao({ tempoLimite = 10000, idadeMaxima = 5 * 60 * 1000,
 
 const radianos = (graus) => (graus * Math.PI) / 180
 
+// Fórmula de Haversine: distância em linha reta sobre a superfície da Terra
 export function distanciaKm(origem, destino) {
   const dLat = radianos(destino.latitude - origem.latitude)
   const dLon = radianos(destino.longitude - origem.longitude)
