@@ -91,3 +91,31 @@ Rotas REST usadas pelo front-end (json-server):
 | `/hospedagens` | `GET`, `GET /:id` |
 | `/reservas` | `GET ?usuarioId=`, `GET ?hospedagemId=&status_ne=cancelada`, `POST`, `PATCH /:id` |
 | `/avaliacoes` | `GET ?hospedagemId=`, `POST` |
+
+## Escolhas técnicas
+
+### Backend: json-server
+
+Usamos o json-server porque o foco do trabalho é o front-end consumindo uma API. Ele cria uma API REST a partir do `db.json`, sem rotas escritas à mão. Por isso não há autenticação nem validação no servidor: essas regras ficam no front.
+
+### API externa: Geolocalização
+
+Usamos a **Geolocation API** do navegador (`navigator.geolocation`), um padrão do W3C. Quem obtém a posição é o próprio navegador, com GPS, Wi-Fi ou rede, depois que o usuário dá permissão. A integração funciona assim:
+
+1. **Pedido:** depois do login, o `LocalizacaoContext` chama `obterPosicao` (`servicos/localizacao.js`). Essa função envolve o `getCurrentPosition` numa Promise, e o navegador mostra o pedido de permissão.
+2. **Tempo limite:** depois que o usuário responde, o navegador tem 10 segundos para entregar a posição. Enquanto o pedido de permissão está aberto, o app espera até 60 segundos.
+3. **Posição salva:** a latitude e a longitude ficam no `localStorage` por 30 minutos, para não pedir a localização a cada página. Ao sair da conta, a posição é apagada.
+4. **Distância:** para cada hospedagem, o app calcula a distância entre o usuário e as coordenadas cadastradas, com a fórmula de Haversine. A busca usa essa distância para ordenar e filtrar por raio, e a página da hospedagem e a da reserva mostram o valor.
+5. **Falhas:** permissão negada, localização indisponível, tempo esgotado e navegador sem suporte viram uma mensagem na busca, com o botão "Tentar de novo". Nesses casos o app usa a distância aproximada do cadastro e mostra o valor com `~`.
+
+### Regras de negócio
+
+- **Sessão no `localStorage`, sem a senha:** ao abrir o app, os dados do usuário são buscados de novo na API.
+- **Status da reserva calculado pela data:** "em andamento" e "concluída" não ficam salvos no banco.
+- **Remoção de pet lógica (`ativo: false`):** o histórico de reservas continua mostrando o pet.
+- **Pagamento simulado,** com taxa fixa de R$ 12.
+
+### Ferramentas
+
+- **Testes com `node:test`,** o runner nativo do Node.
+- **Makefile** para subir a API e o front com um comando.
