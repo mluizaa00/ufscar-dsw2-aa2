@@ -17,6 +17,20 @@ Como API externa, estamos integrando com a Geolocalização para poder exibir ho
 
 São dois processos: a API (json-server) e o front-end (Vite + React).
 
+Com `make`, na raiz do projeto:
+
+| Comando | O que faz |
+| --- | --- |
+| `make dev` | Sobe a API e o front juntos no mesmo terminal (Ctrl+C para os dois) |
+| `make back` | Sobe só a API |
+| `make front` | Sobe só o front-end |
+| `make install` | Instala as dependências das duas pastas |
+| `make reset` | Volta o banco para os dados do `seed.json` |
+
+Os comandos que sobem algo instalam as dependências sozinhos se ainda não estiverem instaladas.
+
+Sem `make`:
+
 ```bash
 cd backend
 npm install
